@@ -237,7 +237,7 @@ These hit a live Kubernetes cluster and mirror CI.
   Kubernetes versions above minikube's newest supported patch (v1.37.0 on minikube 1.39.0) must not be pinned in CI: minikube then makes an anonymous `api.github.com` release lookup that rate-limits (403) on shared runner IPs. Bump the ceiling when minikube 1.41+ ships (kubernetes/minikube#24129).
 - CI also runs a cluster-free `lint` job (Pint `--test` + Psalm) and a `ci-gate` job that aggregates `lint` + `test` for branch protection.
 - Minikube v1.39.0 is provisioned in CI with VolumeSnapshots, CSI hostpath, metrics‑server, VPA (pinned tag), Sealed Secrets CRD (pinned release), and Gateway API CRDs before running tests.
-- Timeout: 25 minutes per job.
+- Timeout: 20 minutes per job (phpunit itself is wrapped in `timeout 15m`; a hang fails with logs + a `phpunit-events` artifact instead of being cancelled). API calls are bounded by default (`withTimeout()` 60s, `withConnectTimeout()` 10s) so a stalled proxy raises `KubernetesAPIException` rather than blocking.
 
 ## Useful References
 - **Fork Documentation:** https://php-k8s.cuppett.dev

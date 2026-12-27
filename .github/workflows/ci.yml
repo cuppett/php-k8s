@@ -42,7 +42,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Backstop for setup stalls; the phpunit step itself is capped at 15m.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -162,10 +163,10 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:8080/version >/dev/null || { echo "kubectl proxy not ready on :8080" >&2; exit 1; }
-          # Hard cap below the job timeout so a hang FAILS with logs and an events trail
-          # instead of being cancelled with nothing. --log-events-text records each test start,
-          # so the last line names the test that stalled.
-          timeout 25m vendor/bin/phpunit --coverage-clover=coverage.xml --log-events-text=phpunit-events.txt
+          # Hard cap at ~3x the suite's normal ~5 min wall time, below the job timeout, so a hang
+          # FAILS with logs and an events trail instead of being cancelled with nothing.
+          # --log-events-text records each test start, so the last line names the test that stalled.
+          timeout 15m vendor/bin/phpunit --coverage-clover=coverage.xml --log-events-text=phpunit-events.txt
 
       - name: Upload diagnostics
         if: failure()
