@@ -143,9 +143,7 @@ class LeaseTest extends TestCase
 
         $this->assertTrue($lease->delete());
 
-        while ($lease->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$lease to be deleted", fn () => ! $lease->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

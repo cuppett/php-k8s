@@ -96,10 +96,7 @@ class PersistentVolumeTest extends TestCase
         $this->assertEquals(['debug'], $pv->getMountOptions());
         $this->assertEquals('sc1', $pv->getStorageClass());
 
-        while (! $pv->isAvailable()) {
-            sleep(1);
-            $pv->refresh();
-        }
+        $this->waitFor($pv->getName().' to be available', fn () => $pv->isAvailable(), fn () => $pv->refresh());
 
         $this->assertTrue($pv->isAvailable());
         $this->assertFalse($pv->isBound());
@@ -164,9 +161,7 @@ class PersistentVolumeTest extends TestCase
 
         $this->assertTrue($pv->delete());
 
-        while ($pv->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$pv to be deleted", fn () => ! $pv->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

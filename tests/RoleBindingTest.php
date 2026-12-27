@@ -187,13 +187,9 @@ class RoleBindingTest extends TestCase
         $this->assertTrue($role->delete());
         $this->assertTrue($rb->delete());
 
-        while ($role->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$role to be deleted", fn () => ! $role->exists());
 
-        while ($rb->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$rb to be deleted", fn () => ! $rb->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

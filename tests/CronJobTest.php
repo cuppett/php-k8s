@@ -131,18 +131,12 @@ class CronJobTest extends TestCase
         $activeJobs = $cronjob->getActiveJobs();
 
         // This check is sensitive to ensuring the jobs take some time to complete.
-        while ($cronjob->getActiveJobs()->count() === 0) {
-            sleep(1);
-            $cronjob->refresh();
-            $activeJobs = $cronjob->getActiveJobs();
-        }
+        $this->waitFor('the CronJob controller to start a Job', fn () => $cronjob->getActiveJobs()->count() > 0, fn () => $cronjob->refresh());
+        $activeJobs = $cronjob->getActiveJobs();
 
         $job = $activeJobs->first();
 
-        while (! $job->hasCompleted()) {
-            sleep(1);
-            $job->refresh();
-        }
+        $this->waitFor($job->getName().' to complete', fn () => $job->hasCompleted(), fn () => $job->refresh());
 
         $this->assertInstanceOf(Carbon::class, $cronjob->getLastSchedule());
         $this->assertTrue($cronjob->getLastSchedule()->gt(Carbon::now()->subSeconds(60)));
@@ -203,9 +197,7 @@ class CronJobTest extends TestCase
 
         $this->assertTrue($cronjob->delete());
 
-        while ($cronjob->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$cronjob to be deleted", fn () => ! $cronjob->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

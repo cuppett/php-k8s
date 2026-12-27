@@ -49,10 +49,7 @@ class WebsocketTimeoutTest extends TestCase
             ->setContainers([$busybox])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         try {
             // The timeout should be inherited when making websocket requests
@@ -92,10 +89,7 @@ class WebsocketTimeoutTest extends TestCase
             ->setContainers([$busybox])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         try {
             // Execute a command that would take longer than timeout
@@ -179,10 +173,7 @@ class WebsocketTimeoutTest extends TestCase
                 ->setContainers([$container])
                 ->createOrUpdate();
 
-            while (! $pod->isRunning()) {
-                sleep(1);
-                $pod->refresh();
-            }
+            $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
             $pods[] = $pod;
         }

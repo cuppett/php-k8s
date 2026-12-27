@@ -156,9 +156,7 @@ class StatefulSetTest extends TestCase
         $this->assertInstanceOf(K8sPod::class, $sts->getTemplate());
         $this->assertInstanceOf(K8sPersistentVolumeClaim::class, $sts->getVolumeClaims()[0]);
 
-        while (! $sts->allPodsAreRunning()) {
-            sleep(1);
-        }
+        $this->waitFor('all '.$sts->getName().' pods to be running', fn () => $sts->allPodsAreRunning());
 
         K8sStatefulSet::selectPods(function ($sts) {
             $this->assertInstanceOf(K8sStatefulSet::class, $sts);
@@ -180,10 +178,7 @@ class StatefulSetTest extends TestCase
 
         $sts->refresh();
 
-        while ($sts->getReadyReplicasCount() === 0) {
-            sleep(1);
-            $sts->refresh();
-        }
+        $this->waitFor('the StatefulSet to have ready replicas', fn () => $sts->getReadyReplicasCount() > 0, fn () => $sts->refresh());
 
         $this->assertEquals(1, $sts->getCurrentReplicasCount());
         $this->assertEquals(1, $sts->getReadyReplicasCount());
@@ -280,17 +275,11 @@ class StatefulSetTest extends TestCase
         $this->assertTrue($sts->delete());
         $this->assertTrue($hpa->delete());
 
-        while ($hpa->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$hpa to be deleted", fn () => ! $hpa->exists());
 
-        while ($sts->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$sts to be deleted", fn () => ! $sts->exists());
 
-        while ($sts->getPods()->count() > 0) {
-            sleep(1);
-        }
+        $this->waitFor('the StatefulSet pods to be deleted', fn () => $sts->getPods()->count() === 0);
 
         $this->expectException(KubernetesAPIException::class);
 

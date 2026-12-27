@@ -110,9 +110,7 @@ class PodDisruptionBudgetTest extends TestCase
         $this->assertEquals('25%', $pdb->getMaxUnavailable());
         $this->assertEquals(null, $pdb->getMinAvailable());
 
-        while (! $dep->allPodsAreRunning()) {
-            sleep(1);
-        }
+        $this->waitFor('all '.$dep->getName().' pods to be running', fn () => $dep->allPodsAreRunning());
     }
 
     public function runGetAllTests()
@@ -181,9 +179,7 @@ class PodDisruptionBudgetTest extends TestCase
 
         $this->assertTrue($pdb->delete());
 
-        while ($pdb->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$pdb to be deleted", fn () => ! $pdb->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

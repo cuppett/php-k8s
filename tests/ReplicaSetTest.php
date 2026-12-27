@@ -109,9 +109,7 @@ class ReplicaSetTest extends TestCase
 
         $this->assertInstanceOf(K8sPod::class, $rs->getTemplate());
 
-        while (! $rs->allPodsAreRunning()) {
-            sleep(1);
-        }
+        $this->waitFor('all '.$rs->getName().' pods to be running', fn () => $rs->allPodsAreRunning());
 
         K8sReplicaSet::selectPods(function ($rs) {
             $this->assertInstanceOf(K8sReplicaSet::class, $rs);
@@ -133,10 +131,7 @@ class ReplicaSetTest extends TestCase
 
         $rs->refresh();
 
-        while ($rs->getReadyReplicasCount() === 0) {
-            sleep(1);
-            $rs->refresh();
-        }
+        $this->waitFor('the ReplicaSet to have ready replicas', fn () => $rs->getReadyReplicasCount() > 0, fn () => $rs->refresh());
 
         $this->assertEquals(1, $rs->getAvailableReplicasCount());
         $this->assertEquals(1, $rs->getReadyReplicasCount());
@@ -257,9 +252,7 @@ class ReplicaSetTest extends TestCase
 
         $this->assertTrue($rs->delete());
 
-        while ($rs->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$rs to be deleted", fn () => ! $rs->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

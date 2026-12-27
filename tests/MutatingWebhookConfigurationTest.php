@@ -171,9 +171,7 @@ class MutatingWebhookConfigurationTest extends TestCase
 
         $this->assertTrue($mutatingWebhookConfiguration->delete());
 
-        while ($mutatingWebhookConfiguration->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$mutatingWebhookConfiguration to be deleted", fn () => ! $mutatingWebhookConfiguration->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

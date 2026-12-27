@@ -134,9 +134,7 @@ class HorizontalPodAutoscalerTest extends TestCase
         $this->assertEquals(1, $hpa->getMinReplicas());
         $this->assertEquals(10, $hpa->getMaxReplicas());
 
-        while (! $dep->allPodsAreRunning()) {
-            sleep(1);
-        }
+        $this->waitFor('all '.$dep->getName().' pods to be running', fn () => $dep->allPodsAreRunning());
 
         while ($hpa->getCurrentReplicasCount() < 1) {
             $hpa->refresh();
@@ -153,10 +151,7 @@ class HorizontalPodAutoscalerTest extends TestCase
 
         $dep->refresh();
 
-        while ($dep->getReadyReplicasCount() === 0) {
-            sleep(1);
-            $dep->refresh();
-        }
+        $this->waitFor('the Deployment to have ready replicas', fn () => $dep->getReadyReplicasCount() > 0, fn () => $dep->refresh());
 
         $this->assertEquals(1, $hpa->getCurrentReplicasCount());
         $this->assertEquals(0, $hpa->getDesiredReplicasCount());
@@ -206,10 +201,7 @@ class HorizontalPodAutoscalerTest extends TestCase
 
         $this->assertTrue($hpa->isSynced());
 
-        while ($hpa->getMaxReplicas() < 6) {
-            sleep(1);
-            $hpa->refresh();
-        }
+        $this->waitFor('the HPA maxReplicas to reach 6', fn () => $hpa->getMaxReplicas() >= 6, fn () => $hpa->refresh());
 
         $cpuMetric = K8s::metric()->cpu()->averageUtilization(70);
 
@@ -227,9 +219,7 @@ class HorizontalPodAutoscalerTest extends TestCase
 
         $this->assertTrue($hpa->delete());
 
-        while ($hpa->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$hpa to be deleted", fn () => ! $hpa->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

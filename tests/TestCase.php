@@ -40,6 +40,59 @@ abstract class TestCase extends Orchestra
     }
 
     /**
+     * Poll until $condition returns true, failing with cluster diagnostics
+     * instead of hanging forever when a workload never converges (e.g. an
+     * image pull that is throttled and sits in ImagePullBackOff).
+     *
+     * @param  callable(): bool  $condition
+     * @param  callable(): void  $refresh  Invoked before each check (e.g. ->refresh(...))
+     */
+    protected function waitFor(string $what, callable $condition, ?callable $refresh = null, int $timeoutSeconds = 180): void
+    {
+        $deadline = microtime(true) + $timeoutSeconds;
+
+        do {
+            if ($refresh) {
+                $refresh();
+            }
+
+            if ($condition()) {
+                return;
+            }
+
+            sleep(1);
+        } while (microtime(true) < $deadline);
+
+        $this->fail("Timed out after {$timeoutSeconds}s waiting for {$what}.".PHP_EOL.$this->clusterDiagnostics());
+    }
+
+    /**
+     * Summarise pods and their container states for wait timeouts.
+     */
+    protected function clusterDiagnostics(): string
+    {
+        try {
+            $lines = [];
+
+            foreach ($this->cluster->getAllPods() as $pod) {
+                $states = [];
+
+                foreach (array_merge($pod->getStatus('initContainerStatuses', []), $pod->getStatus('containerStatuses', [])) as $status) {
+                    $state = $status['state'] ?? [];
+                    $key = array_key_first($state) ?: '?';
+                    $states[] = ($status['name'] ?? '?').':'.$key.(isset($state[$key]['reason']) ? '/'.$state[$key]['reason'] : '');
+                }
+
+                $lines[] = sprintf('pod %s: phase=%s%s', $pod->getName(), $pod->getStatus('phase', '?'), $states ? ' ['.implode(', ', $states).']' : '');
+            }
+
+            return $lines ? "Cluster pods:\n".implode("\n", $lines) : 'Cluster pods: none';
+        } catch (\Throwable $e) {
+            return "Could not collect cluster diagnostics: {$e->getMessage()}";
+        }
+    }
+
+    /**
      * Get the package providers.
      *
      * @param  mixed  $app

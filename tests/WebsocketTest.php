@@ -59,10 +59,7 @@ class WebsocketTest extends TestCase
             ->setContainers([$busybox])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         // Set a custom timeout for the cluster
         $this->cluster->withTimeout(5); // 5 seconds timeout
@@ -93,10 +90,7 @@ class WebsocketTest extends TestCase
             ->setContainers([$mariadb])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         // Set a custom timeout
         $this->cluster->withTimeout(10); // 10 seconds timeout
@@ -208,10 +202,7 @@ class WebsocketTest extends TestCase
             ->setContainers([$busybox])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         try {
             // Test stdout channel

@@ -79,10 +79,7 @@ class PersistentVolumeClaimTest extends TestCase
         $this->assertEquals('standard', $pvc->getStorageClass());
 
         if ($standard->getVolumeBindingMode() == 'Immediate') {
-            while (! $pvc->isBound()) {
-                sleep(1);
-                $pvc->refresh();
-            }
+            $this->waitFor($pvc->getName().' to be bound', fn () => $pvc->isBound(), fn () => $pvc->refresh());
 
             $this->assertFalse($pvc->isAvailable());
             $this->assertTrue($pvc->isBound());
@@ -142,9 +139,7 @@ class PersistentVolumeClaimTest extends TestCase
 
         $this->assertTrue($pvc->delete());
 
-        while ($pvc->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$pvc to be deleted", fn () => ! $pvc->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

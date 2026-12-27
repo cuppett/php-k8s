@@ -123,9 +123,7 @@ class PriorityClassTest extends TestCase
 
         $this->assertTrue($pc->delete());
 
-        while ($pc->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$pc to be deleted", fn () => ! $pc->exists());
 
         $this->expectException(KubernetesAPIException::class);
 
