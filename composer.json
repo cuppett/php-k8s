@@ -57,14 +57,15 @@
         "test": "vendor/bin/phpunit"
     },
     "require-dev": {
-        "laravel/pint": "dev-main",
+        "laravel/pint": "^1.33",
         "mockery/mockery": "^1.6",
-        "orchestra/testbench": "^11.3.0",
-        "phpunit/phpunit": "^11.5",
-        "vimeo/psalm": "^7.44.0"
+        "orchestra/testbench": "^11.5.0",
+        "phpunit/phpunit": "^12.5",
+        "vimeo/psalm": "^7.55.0"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "prefer-stable": true
     },
     "minimum-stability": "dev"
 }

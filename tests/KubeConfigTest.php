@@ -2,6 +2,7 @@
 
 namespace RenokiCo\PhpK8s\Test;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use RenokiCo\PhpK8s\Auth\ExecCredentialProvider;
 use RenokiCo\PhpK8s\Exceptions\KubeConfigBaseEncodedDataInvalid;
 use RenokiCo\PhpK8s\Exceptions\KubeConfigClusterNotFound;
@@ -211,9 +212,7 @@ class KubeConfigTest extends TestCase
         K8sResource::setDefaultNamespace('default');
     }
 
-    /**
-     * @dataProvider environmentVariableContextProvider
-     */
+    #[DataProvider('environmentVariableContextProvider')]
     public function test_from_environment_variable(?string $context = null, ?string $expectedDomain = null)
     {
         $_SERVER['KUBECONFIG'] = __DIR__.'/cluster/kubeconfig.yaml::'.__DIR__.'/cluster/kubeconfig-2.yaml';
