@@ -29,7 +29,7 @@ jobs:
           tools: composer:v2
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
+        run: composer update --prefer-dist --prefer-stable --no-interaction --no-progress
 
       - name: Code style (Pint)
         run: vendor/bin/pint --test
