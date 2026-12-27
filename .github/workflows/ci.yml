@@ -2,39 +2,75 @@ name: CI
 
 on:
   push:
-    branches:
-      - "*"
-    tags:
-      - "*"
+    branches: ['**']
+    tags: ['*']
   pull_request:
-    branches:
-      - "*"
+    branches: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    if: "!contains(github.event.head_commit.message, 'skip ci')"
-
+  # Cheap, cluster-free gates. Pin actions to a version; SHA-pinning is better.
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
 
-    timeout-minutes: 25
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+          tools: composer:v2
 
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Static analysis (Psalm)
+        run: vendor/bin/psalm --no-progress
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4', '8.5']
-        kubernetes: ['1.36.4', '1.37.0']
+        php: ['8.4', '8.5', '8.6']
+        # Highest k8s minors minikube can actually boot today (minikube 1.39.0).
+        # Add 1.38.0 when minikube 1.40 ships (already in minikube master).
+        kubernetes: ['1.36.8', '1.37.4']
         laravel: ['12.*', '13.*']
-        prefer: [prefer-lowest, prefer-stable]
+        prefer: [prefer-stable]
         include:
-          - laravel: "12.*"
-            testbench: "10.*"
-          - laravel: "13.*"
-            testbench: "^11.1.0"
+          - laravel: '12.*'
+            testbench: '^10.15'
+          - laravel: '13.*'
+            testbench: '^11.5'
+          # Dependency floor: oldest PHP still allowed by composer.json + lowest deps.
+          - php: '8.3'
+            laravel: '12.*'
+            testbench: '^10.15'
+            kubernetes: '1.37.4'
+            prefer: prefer-lowest
+          # Newest edge with lowest deps.
+          - php: '8.6'
+            laravel: '13.*'
+            testbench: '^11.5'
+            kubernetes: '1.37.4'
+            prefer: prefer-lowest
 
-    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }} - K8s v${{ matrix.kubernetes }} --${{ matrix.prefer }}
+    name: PHP ${{ matrix.php }} | Laravel ${{ matrix.laravel }} | K8s v${{ matrix.kubernetes }} | ${{ matrix.prefer }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -53,22 +89,19 @@ jobs:
           PHP_VERSION=${{ matrix.php }}
           LARAVEL_VERSION=${{ matrix.laravel }}
           PREFER_VERSION=${{ matrix.prefer }}
-
-          # Remove any .* from the versions
           LARAVEL_VERSION=${LARAVEL_VERSION//.*}
+          echo "cache-key=composer-php-$PHP_VERSION-laravel-$LARAVEL_VERSION-$PREFER_VERSION-${{ hashFiles('composer.json') }}" >> $GITHUB_OUTPUT
 
-          echo "cache-key=composer-php-$PHP_VERSION-$LARAVEL_VERSION-$PREFER_VERSION-${{ hashFiles('composer.json') }}" >> $GITHUB_OUTPUT
-
-      - uses: actions/cache@v6
+      - uses: actions/cache@v6.1.0
         name: Cache dependencies
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ steps.prep.outputs.cache-key }}
 
-      - uses: medyagh/setup-minikube@latest
+      - uses: medyagh/setup-minikube@v0.0.21
         name: Setup Minikube
         with:
-          minikube-version: 1.38.1
+          minikube-version: 1.39.0
           driver: docker
           container-runtime: containerd
           kubernetes-version: v${{ matrix.kubernetes }}
@@ -84,7 +117,7 @@ jobs:
 
       - name: Install VPA (VerticalPodAutoscaler)
         run: |
-          git clone https://github.com/kubernetes/autoscaler.git /tmp/autoscaler
+          git clone --depth 1 --branch vertical-pod-autoscaler-1.8.1 https://github.com/kubernetes/autoscaler.git /tmp/autoscaler
           cd /tmp/autoscaler/vertical-pod-autoscaler
           ./hack/vpa-up.sh
 
@@ -107,13 +140,25 @@ jobs:
 
       - name: Setting CRDs for testing
         run: |
-          kubectl apply -f https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/main/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml
-          kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/standard-install.yaml
+          kubectl apply -f https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/v0.41.2/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml
+          kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
 
       - name: Run tests
         run: |
-          vendor/bin/phpunit --coverage-text --coverage-clover=coverage.xml
+          vendor/bin/phpunit --coverage-clover=coverage.xml
 
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@v7.2.0
         with:
           fail_ci_if_error: false
+
+  # Single stable check name for branch protection: follows the matrix automatically.
+  ci-gate:
+    needs: [lint, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require lint and test to have succeeded
+        run: |
+          echo "lint=${{ needs.lint.result }} test=${{ needs.test.result }}"
+          test "${{ needs.lint.result }}" = "success"
+          test "${{ needs.test.result }}" = "success"
