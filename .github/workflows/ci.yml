@@ -116,13 +116,14 @@ jobs:
           # by that code path) which 403s on shared runner IPs. See kubernetes/minikube#24129.
           kubernetes-version: v${{ matrix.kubernetes }}
 
-      - name: Preload test images with retries
+      - name: Preload test images into the node (with retries and verification)
         run: |
           # The suite runs pods from public.ecr.aws (busybox, mariadb, perl, nginx) and Docker Hub
-          # (nginx). Anonymous pulls from the shared runner IPs get rate limited, which leaves pods
-          # in ImagePullBackOff and used to hang the unbounded wait loops forever. Preload every
-          # image here, with retries, and the tests pin imagePullPolicy: IfNotPresent so the cached
-          # image is used. A throttle now fails fast at setup with a clear message.
+          # (nginx). Anonymous pulls from shared runner IPs get rate limited, which leaves pods in
+          # ImagePullBackOff. `minikube image pull` returns 0 for these refs on the docker driver
+          # without the image reaching the node's containerd, so pull with crictl inside the node
+          # instead and verify every image is present before continuing. The tests pin
+          # imagePullPolicy: IfNotPresent so the cached image is used.
           images="
             public.ecr.aws/docker/library/busybox:latest
             public.ecr.aws/docker/library/mariadb:11.8
@@ -130,17 +131,20 @@ jobs:
             public.ecr.aws/docker/library/perl:5.36
             public.ecr.aws/docker/library/nginx:latest
             public.ecr.aws/docker/library/nginx:1.23
-            nginx:1.20
+            docker.io/library/nginx:1.20
           "
           for image in $images; do
             for attempt in 1 2 3 4 5; do
-              if minikube image pull "${image}"; then break; fi
+              if minikube ssh -- sudo crictl pull "${image}"; then break; fi
               echo "${image} pull attempt ${attempt} failed; retrying in 10s" >&2
               sleep 10
             done
-            minikube image pull "${image}" || { echo "could not preload ${image}" >&2; exit 1; }
+            repo="${image%:*}"; tag="${image##*:}"
+            minikube ssh -- sudo crictl images 2>/dev/null \
+              | awk -v r="$repo" -v t="$tag" '$1==r && $2==t {found=1} END {exit found ? 0 : 1}' \
+              || { echo "image ${image} is not present on the node after preloading" >&2; minikube ssh -- sudo crictl images; exit 1; }
           done
-          minikube image ls | grep -E "busybox|mariadb|perl|nginx"
+          minikube ssh -- sudo crictl images | grep -E "busybox|mariadb|perl|nginx"
 
       - name: Enable VolumeSnapshots, CSI hostpath driver, and metrics-server
         run: |

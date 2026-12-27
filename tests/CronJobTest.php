@@ -85,6 +85,7 @@ class CronJobTest extends TestCase
         $busybox = K8s::container()
             ->setName('busybox-exec')
             ->setImage('public.ecr.aws/docker/library/busybox')
+            ->setAttribute('imagePullPolicy', 'IfNotPresent')
             ->setCommand(['/bin/sh', '-c', 'sleep 30']);
 
         $pod = $this->cluster->pod()

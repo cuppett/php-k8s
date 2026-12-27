@@ -58,9 +58,9 @@ abstract class TestCase extends Orchestra
      * image pull that is throttled and sits in ImagePullBackOff).
      *
      * @param  callable(): bool  $condition
-     * @param  callable(): void  $refresh  Invoked before each check (e.g. ->refresh(...))
+     * @param  callable(): void  $refresh  Invoked after each sleep, before the next check (e.g. ->refresh(...))
      */
-    protected function waitFor(string $what, callable $condition, ?callable $refresh = null, int $timeoutSeconds = 180): void
+    protected function waitFor(string $what, callable $condition, ?callable $refresh = null, int $timeoutSeconds = 120): void
     {
         $deadline = microtime(true) + $timeoutSeconds;
 
@@ -107,6 +107,16 @@ abstract class TestCase extends Orchestra
                 }
 
                 $lines[] = sprintf('pod %s: phase=%s%s', $pod->getName(), $pod->getStatus('phase', '?'), $states ? ' ['.implode(', ', $states).']' : '');
+
+                // The kubelet's own message (e.g. "toomanyrequests: You have reached your pull rate limit")
+                // is only in the pod's events, and it is what distinguishes throttling from a missing image.
+                if ($pod->getStatus('phase') !== 'Running' || preg_match('/waiting\/(ImagePull|ErrImage)/', end($states) ?: '')) {
+                    foreach ($pod->getEvents() as $event) {
+                        if ($reason = $event->getReason()) {
+                            $lines[] = sprintf('  event %s: %s %s', $reason, $event->getMessage(), $event->getFirstTimestamp() ?: '');
+                        }
+                    }
+                }
             }
 
             return $lines ? "Cluster pods:\n".implode("\n", $lines) : 'Cluster pods: none';
