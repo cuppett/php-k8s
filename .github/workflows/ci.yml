@@ -140,7 +140,10 @@ jobs:
 
       - name: Setting CRDs for testing
         run: |
-          kubectl apply -f https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/v0.41.2/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml
+          # raw.githubusercontent.com throws transient 503s; download with retries, then apply.
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o /tmp/sealed-secrets-crd.yaml \
+            https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/v0.41.2/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml
+          kubectl apply -f /tmp/sealed-secrets-crd.yaml
           kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
 
       - name: Run tests
