@@ -171,9 +171,7 @@ class ValidatingWebhookConfigurationTest extends TestCase
 
         $this->assertTrue($validatingWebhookConfiguration->delete());
 
-        while ($validatingWebhookConfiguration->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$validatingWebhookConfiguration to be deleted", fn () => ! $validatingWebhookConfiguration->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

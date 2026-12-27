@@ -121,10 +121,7 @@ class MakesWebsocketCallsTest extends TestCase
             ->setContainers([$busybox])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         try {
             $messages = $pod->exec(['/bin/sh', '-c', 'echo "test"'], 'channel-mapping-test');

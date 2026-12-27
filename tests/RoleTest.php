@@ -148,9 +148,7 @@ class RoleTest extends TestCase
 
         $this->assertTrue($role->delete());
 
-        while ($role->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$role to be deleted", fn () => ! $role->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

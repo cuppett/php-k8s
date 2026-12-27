@@ -94,13 +94,9 @@ class EventTest extends TestCase
 
         $this->assertTrue($event->delete());
 
-        while ($event->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$event to be deleted", fn () => ! $event->exists());
 
-        while ($event->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$event to be deleted", fn () => ! $event->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

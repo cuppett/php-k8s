@@ -190,13 +190,9 @@ class ClusterRoleBindingTest extends TestCase
         $this->assertTrue($cr->delete());
         $this->assertTrue($crb->delete());
 
-        while ($cr->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$cr to be deleted", fn () => ! $cr->exists());
 
-        while ($crb->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$crb to be deleted", fn () => ! $crb->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

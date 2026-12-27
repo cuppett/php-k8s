@@ -150,9 +150,7 @@ class DeploymentTest extends TestCase
 
         $this->assertInstanceOf(K8sPod::class, $dep->getTemplate());
 
-        while (! $dep->allPodsAreRunning()) {
-            sleep(1);
-        }
+        $this->waitFor('all '.$dep->getName().' pods to be running', fn () => $dep->allPodsAreRunning());
 
         K8sDeployment::selectPods(function ($dep) {
             $this->assertInstanceOf(K8sDeployment::class, $dep);
@@ -174,10 +172,7 @@ class DeploymentTest extends TestCase
 
         $dep->refresh();
 
-        while ($dep->getReadyReplicasCount() === 0) {
-            sleep(1);
-            $dep->refresh();
-        }
+        $this->waitFor('the Deployment to have ready replicas', fn () => $dep->getReadyReplicasCount() > 0, fn () => $dep->refresh());
 
         $this->assertEquals(1, $dep->getAvailableReplicasCount());
         $this->assertEquals(1, $dep->getReadyReplicasCount());

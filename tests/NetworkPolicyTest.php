@@ -178,9 +178,7 @@ class NetworkPolicyTest extends TestCase
 
         $this->assertTrue($np->delete());
 
-        while ($np->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$np to be deleted", fn () => ! $np->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

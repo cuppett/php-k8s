@@ -105,10 +105,7 @@ class PodTest extends TestCase
             ->setContainers([$busybox])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         $messages = $pod->exec(['/bin/sh', '-c', 'echo 1 && echo 2 && echo 3'], 'busybox-exec');
         $desiredOutput = collect($messages)->where('channel', 'stdout')->reduce(function (?string $carry, array $message) {
@@ -131,10 +128,7 @@ class PodTest extends TestCase
             ->setContainers([$mariadb])
             ->createOrUpdate();
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         $pod->attach(function ($connection) use ($pod) {
             $connection->on('message', function ($message) use ($connection) {
@@ -178,10 +172,7 @@ class PodTest extends TestCase
         $this->assertEquals(['tier' => 'backend'], $pod->getLabels());
         $this->assertEquals(['mariadb/annotation' => 'yes'], $pod->getAnnotations());
 
-        while (! $pod->isRunning()) {
-            sleep(1);
-            $pod->refresh();
-        }
+        $this->waitFor($pod->getName().' to be running', fn () => $pod->isRunning(), fn () => $pod->refresh());
 
         $pod->refresh();
 
@@ -252,9 +243,7 @@ class PodTest extends TestCase
 
         $this->assertTrue($pod->delete());
 
-        while ($pod->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$pod to be deleted", fn () => ! $pod->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

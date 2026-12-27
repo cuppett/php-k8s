@@ -102,10 +102,7 @@ class JobTest extends TestCase
 
         $job->refresh();
 
-        while (! $job->hasCompleted()) {
-            sleep(1);
-            $job->refresh();
-        }
+        $this->waitFor($job->getName().' to complete', fn () => $job->hasCompleted(), fn () => $job->refresh());
 
         K8sJob::selectPods(function ($job) {
             $this->assertInstanceOf(K8sJob::class, $job);
@@ -127,10 +124,8 @@ class JobTest extends TestCase
 
         $job->refresh();
 
-        while (! $completionTime = $job->getCompletionTime()) {
-            sleep(1);
-            $job->refresh();
-        }
+        $this->waitFor('the Job completion time to be set', fn () => (bool) $job->getCompletionTime(), fn () => $job->refresh());
+        $completionTime = $job->getCompletionTime();
 
         $this->assertTrue($job->getDurationInSeconds() > 0);
         $this->assertEquals(0, $job->getActivePodsCount());
@@ -199,9 +194,7 @@ class JobTest extends TestCase
 
         $this->assertTrue($job->delete());
 
-        while ($job->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$job to be deleted", fn () => ! $job->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

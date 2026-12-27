@@ -90,9 +90,7 @@ class DaemonSetTest extends TestCase
 
         $this->assertInstanceOf(K8sPod::class, $ds->getTemplate());
 
-        while (! $ds->allPodsAreRunning()) {
-            sleep(1);
-        }
+        $this->waitFor('all '.$ds->getName().' pods to be running', fn () => $ds->allPodsAreRunning());
 
         K8sDaemonSet::selectPods(function ($ds) {
             $this->assertInstanceOf(K8sDaemonSet::class, $ds);
@@ -114,15 +112,9 @@ class DaemonSetTest extends TestCase
 
         $ds->refresh();
 
-        while ($ds->getReadyReplicasCount() === 0) {
-            sleep(1);
-            $ds->refresh();
-        }
+        $this->waitFor('the DaemonSet to have ready replicas', fn () => $ds->getReadyReplicasCount() > 0, fn () => $ds->refresh());
 
-        while ($ds->getNodesCount() === 0) {
-            sleep(1);
-            $ds->refresh();
-        }
+        $this->waitFor('the DaemonSet to be scheduled on nodes', fn () => $ds->getNodesCount() > 0, fn () => $ds->refresh());
 
         $this->assertEquals(1, $ds->getScheduledCount());
         $this->assertEquals(0, $ds->getMisscheduledCount());
@@ -185,13 +177,9 @@ class DaemonSetTest extends TestCase
 
         $this->assertTrue($ds->delete());
 
-        while ($ds->exists()) {
-            sleep(1);
-        }
+        $this->waitFor("$ds to be deleted", fn () => ! $ds->exists());
 
-        while ($ds->getPods()->count() > 0) {
-            sleep(1);
-        }
+        $this->waitFor('the DaemonSet pods to be deleted', fn () => $ds->getPods()->count() === 0);
 
         $this->expectException(KubernetesAPIException::class);
 
