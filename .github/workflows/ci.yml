@@ -185,11 +185,23 @@ jobs:
 
       - name: Setting CRDs for testing
         run: |
-          # raw.githubusercontent.com throws transient 503s; download with retries, then apply.
-          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o /tmp/sealed-secrets-crd.yaml \
-            https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/v0.41.2/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml
+          # raw.githubusercontent.com and the GitHub release CDN throw transient 503s (job
+          # 161328792048 failed all five quick curl retries in a row on the sealed-secrets
+          # CRD), so fetch each manifest with long backoff retries, then apply from disk.
+          fetch() {
+            url="$1"; out="$2"
+            for attempt in 1 2 3 4 5 6; do
+              if curl -fsSL --max-time 60 -o "$out" "$url"; then return 0; fi
+              echo "${url} fetch attempt ${attempt} failed; retrying in 15s" >&2
+              sleep 15
+            done
+            echo "could not fetch ${url}" >&2
+            return 1
+          }
+          fetch https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/v0.41.2/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml /tmp/sealed-secrets-crd.yaml
+          fetch https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml /tmp/gateway-api-standard-install.yaml
           kubectl apply -f /tmp/sealed-secrets-crd.yaml
-          kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
+          kubectl apply -f /tmp/gateway-api-standard-install.yaml
 
       - name: Run tests
         run: |
