@@ -159,7 +159,7 @@ class ResourceQuotaTest extends TestCase
 
         $this->assertTrue($rq->delete());
 
-        $this->waitFor("$rq to be deleted", fn () => ! $rq->exists());
+        $this->waitFor($rq->getName().' to be deleted', fn () => ! $rq->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

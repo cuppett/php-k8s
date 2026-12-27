@@ -52,16 +52,20 @@ abstract class TestCase extends Orchestra
         $deadline = microtime(true) + $timeoutSeconds;
 
         do {
-            if ($refresh) {
-                $refresh();
-            }
-
             if ($condition()) {
                 return;
             }
 
+            if (microtime(true) >= $deadline) {
+                break;
+            }
+
             sleep(1);
-        } while (microtime(true) < $deadline);
+
+            if ($refresh) {
+                $refresh();
+            }
+        } while (true);
 
         $this->fail("Timed out after {$timeoutSeconds}s waiting for {$what}.".PHP_EOL.$this->clusterDiagnostics());
     }
@@ -128,6 +132,9 @@ abstract class TestCase extends Orchestra
         $container = K8s::container()
             ->setName($options['name'] ?? 'mariadb')
             ->setImage($options['image'] ?? 'public.ecr.aws/docker/library/mariadb', $options['tag'] ?? '11.8')
+            // CI preloads the image into the node; without this Kubernetes defaults to Always for
+            // :latest tags, which makes every pod depend on anonymous registry rate limits.
+            ->setAttribute('imagePullPolicy', 'IfNotPresent')
             ->setPorts([
                 ['name' => 'mariadb', 'protocol' => 'TCP', 'containerPort' => 3306],
             ]);
@@ -180,6 +187,9 @@ abstract class TestCase extends Orchestra
             $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/busybox');
         }
 
+        // See createMariadbContainer: rely on the image preloaded by CI instead of an anonymous pull.
+        $container->setAttribute('imagePullPolicy', 'IfNotPresent');
+
         return $container;
     }
 
@@ -201,6 +211,9 @@ abstract class TestCase extends Orchestra
         } else {
             $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/nginx');
         }
+
+        // See createMariadbContainer: rely on the image preloaded by CI instead of an anonymous pull.
+        $container->setAttribute('imagePullPolicy', 'IfNotPresent');
 
         return $container;
     }

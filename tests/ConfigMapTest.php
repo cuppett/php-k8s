@@ -146,7 +146,7 @@ class ConfigMapTest extends TestCase
 
         $this->assertTrue($cm->delete());
 
-        $this->waitFor("$cm to be deleted", fn () => ! $cm->exists());
+        $this->waitFor($cm->getName().' to be deleted', fn () => ! $cm->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

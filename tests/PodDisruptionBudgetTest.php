@@ -179,7 +179,7 @@ class PodDisruptionBudgetTest extends TestCase
 
         $this->assertTrue($pdb->delete());
 
-        $this->waitFor("$pdb to be deleted", fn () => ! $pdb->exists());
+        $this->waitFor($pdb->getName().' to be deleted', fn () => ! $pdb->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

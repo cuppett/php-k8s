@@ -80,6 +80,7 @@ class StatusSubresourceTest extends TestCase
                         [
                             'name' => 'nginx',
                             'image' => 'nginx:latest',
+                            'imagePullPolicy' => 'IfNotPresent',
                         ],
                     ],
                 ],

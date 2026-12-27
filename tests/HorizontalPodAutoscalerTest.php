@@ -219,7 +219,7 @@ class HorizontalPodAutoscalerTest extends TestCase
 
         $this->assertTrue($hpa->delete());
 
-        $this->waitFor("$hpa to be deleted", fn () => ! $hpa->exists());
+        $this->waitFor($hpa->getName().' to be deleted', fn () => ! $hpa->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

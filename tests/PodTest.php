@@ -243,7 +243,7 @@ class PodTest extends TestCase
 
         $this->assertTrue($pod->delete());
 
-        $this->waitFor("$pod to be deleted", fn () => ! $pod->exists());
+        $this->waitFor($pod->getName().' to be deleted', fn () => ! $pod->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

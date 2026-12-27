@@ -147,7 +147,7 @@ class ClusterRoleTest extends TestCase
 
         $this->assertTrue($cr->delete());
 
-        $this->waitFor("$cr to be deleted", fn () => ! $cr->exists());
+        $this->waitFor($cr->getName().' to be deleted', fn () => ! $cr->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

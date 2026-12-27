@@ -162,7 +162,7 @@ class LimitRangeTest extends TestCase
 
         $this->assertTrue($lr->delete());
 
-        $this->waitFor("$lr to be deleted", fn () => ! $lr->exists());
+        $this->waitFor($lr->getName().' to be deleted', fn () => ! $lr->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

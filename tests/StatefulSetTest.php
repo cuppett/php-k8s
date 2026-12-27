@@ -275,9 +275,9 @@ class StatefulSetTest extends TestCase
         $this->assertTrue($sts->delete());
         $this->assertTrue($hpa->delete());
 
-        $this->waitFor("$hpa to be deleted", fn () => ! $hpa->exists());
+        $this->waitFor($hpa->getName().' to be deleted', fn () => ! $hpa->exists());
 
-        $this->waitFor("$sts to be deleted", fn () => ! $sts->exists());
+        $this->waitFor($sts->getName().' to be deleted', fn () => ! $sts->exists());
 
         $this->waitFor('the StatefulSet pods to be deleted', fn () => $sts->getPods()->count() === 0);
 

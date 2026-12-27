@@ -194,7 +194,7 @@ class JobTest extends TestCase
 
         $this->assertTrue($job->delete());
 
-        $this->waitFor("$job to be deleted", fn () => ! $job->exists());
+        $this->waitFor($job->getName().' to be deleted', fn () => ! $job->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

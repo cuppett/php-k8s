@@ -252,7 +252,7 @@ class ReplicaSetTest extends TestCase
 
         $this->assertTrue($rs->delete());
 
-        $this->waitFor("$rs to be deleted", fn () => ! $rs->exists());
+        $this->waitFor($rs->getName().' to be deleted', fn () => ! $rs->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

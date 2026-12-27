@@ -112,7 +112,7 @@ class DaemonSetTest extends TestCase
 
         $ds->refresh();
 
-        $this->waitFor('the DaemonSet to have ready replicas', fn () => $ds->getReadyReplicasCount() > 0, fn () => $ds->refresh());
+        $this->waitFor('the DaemonSet to have ready replicas', fn () => $ds->getReadyCount() > 0, fn () => $ds->refresh());
 
         $this->waitFor('the DaemonSet to be scheduled on nodes', fn () => $ds->getNodesCount() > 0, fn () => $ds->refresh());
 
@@ -177,7 +177,7 @@ class DaemonSetTest extends TestCase
 
         $this->assertTrue($ds->delete());
 
-        $this->waitFor("$ds to be deleted", fn () => ! $ds->exists());
+        $this->waitFor($ds->getName().' to be deleted', fn () => ! $ds->exists());
 
         $this->waitFor('the DaemonSet pods to be deleted', fn () => $ds->getPods()->count() === 0);
 
