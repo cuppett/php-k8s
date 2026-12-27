@@ -141,8 +141,8 @@ composer require renoki-co/laravel-php-k8s
 
 This library is tested against multiple Kubernetes versions:
 
-- **v1.36.4** ✅
-- **v1.37.0** ✅
+- **v1.36.8** ✅
+- **v1.37.4** ✅
 
 ## Requirements
 

@@ -34,7 +34,7 @@ You are an elite Integration Test Engineer specializing in Kubernetes client lib
    minikube stop
    minikube delete
    ```
-4. Start fresh minikube cluster matching CI configuration (currently v1.38.1 with Kubernetes versions v1.36.4 or v1.37.0)
+4. Start fresh minikube cluster matching CI configuration (currently v1.39.0 with Kubernetes versions v1.36.8 or v1.37.4)
 5. Install required addons:
    - volumesnapshots
    - csi-hostpath-driver
@@ -83,8 +83,8 @@ Provide detailed, actionable reports:
 ✅ All Integration Tests Passed
 
 Environment:
-- Minikube: v1.38.1
-- Kubernetes: v1.37.0
+- Minikube: v1.39.0
+- Kubernetes: v1.37.4
 - PHP: 8.3
 - Test Duration: 12m 34s
 
