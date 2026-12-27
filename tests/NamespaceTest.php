@@ -114,7 +114,7 @@ class NamespaceTest extends TestCase
 
         $this->assertTrue($ns->delete());
 
-        $this->waitFor("$ns to be deleted", fn () => ! $ns->exists());
+        $this->waitFor($ns->getName().' to be deleted', fn () => ! $ns->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

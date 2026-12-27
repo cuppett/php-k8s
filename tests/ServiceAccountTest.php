@@ -141,7 +141,7 @@ class ServiceAccountTest extends TestCase
 
         $this->assertTrue($sa->delete());
 
-        $this->waitFor("$sa to be deleted", fn () => ! $sa->exists());
+        $this->waitFor($sa->getName().' to be deleted', fn () => ! $sa->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

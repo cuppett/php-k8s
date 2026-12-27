@@ -197,7 +197,7 @@ class CronJobTest extends TestCase
 
         $this->assertTrue($cronjob->delete());
 
-        $this->waitFor("$cronjob to be deleted", fn () => ! $cronjob->exists());
+        $this->waitFor($cronjob->getName().' to be deleted', fn () => ! $cronjob->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

@@ -139,7 +139,7 @@ class PersistentVolumeClaimTest extends TestCase
 
         $this->assertTrue($pvc->delete());
 
-        $this->waitFor("$pvc to be deleted", fn () => ! $pvc->exists());
+        $this->waitFor($pvc->getName().' to be deleted', fn () => ! $pvc->exists());
 
         $this->expectException(KubernetesAPIException::class);
 

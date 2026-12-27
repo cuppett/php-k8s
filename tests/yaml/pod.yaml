@@ -10,11 +10,13 @@ spec:
   initContainers:
     - name: busybox
       image: public.ecr.aws/docker/library/busybox:latest
+      imagePullPolicy: IfNotPresent
       command:
         - /bin/sh
   containers:
     - name: mariadb
       image: public.ecr.aws/docker/library/mariadb:11.8
+      imagePullPolicy: IfNotPresent
       ports:
         - name: mariadb
           protocol: TCP
