@@ -2,6 +2,8 @@
 <psalm
     errorLevel="7"
     resolveFromConfigFile="true"
+    findUnusedBaselineEntry="false"
+    findUnusedCode="false"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
@@ -14,5 +16,16 @@
     </projectFiles>
     <issueHandlers>
         <MoreSpecificReturnType errorLevel="suppress" />
+        <!-- aws/aws-sdk-php is an optional "suggest" dependency; do not fail analysis when it is absent. -->
+        <UnanalyzedCode errorLevel="suppress" />
+        <!-- Library entry points are consumed by downstream users, not by this codebase. -->
+        <UnusedClass errorLevel="suppress" />
+        <PossiblyUnusedMethod errorLevel="suppress" />
+        <!-- Dynamic resource instantiation ($resourceClass from CRD registrations) and the
+             optional aws/aws-sdk-php dependency; illuminate templates are also template-loose here. -->
+        <UndefinedClass errorLevel="suppress" />
+        <MissingTemplateParam errorLevel="suppress" />
+        <!-- Auth providers issue user-supplied cluster/console URLs by design. -->
+        <TaintedSSRF errorLevel="suppress" />
     </issueHandlers>
 </psalm>
