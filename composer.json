@@ -59,7 +59,7 @@
     "require-dev": {
         "laravel/pint": "^1.33",
         "mockery/mockery": "^1.6",
-        "orchestra/testbench": "^11.5.0",
+        "orchestra/testbench": "^11.5.1",
         "phpunit/phpunit": "^12.5",
         "vimeo/psalm": "^7.55.0"
     },
