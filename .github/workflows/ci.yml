@@ -116,6 +116,20 @@ jobs:
           # by that code path) which 403s on shared runner IPs. See kubernetes/minikube#24129.
           kubernetes-version: v${{ matrix.kubernetes }}
 
+      - name: Preload test image (busybox) with retries
+        run: |
+          # Pod/Job/CronJob tests run busybox from public ECR. An anonymous pull that gets throttled
+          # leaves the pod in ImagePullBackOff indefinitely (the test waits now fail with pod
+          # diagnostics instead of hanging). Pull it once here, with retries, so a throttle fails
+          # fast at setup with a clear message instead of inside a test.
+          for attempt in 1 2 3 4 5; do
+            if minikube image pull public.ecr.aws/docker/library/busybox:latest; then break; fi
+            echo "busybox pull attempt ${attempt} failed; retrying in 10s" >&2
+            sleep 10
+          done
+          minikube image pull public.ecr.aws/docker/library/busybox:latest
+          minikube image ls | grep -q busybox
+
       - name: Enable VolumeSnapshots, CSI hostpath driver, and metrics-server
         run: |
           minikube addons enable volumesnapshots
