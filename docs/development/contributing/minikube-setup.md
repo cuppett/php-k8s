@@ -9,7 +9,7 @@ Detailed Minikube configuration for PHP K8s development.
 # See https://minikube.sigs.k8s.io/docs/start/
 
 # Start cluster
-minikube start --kubernetes-version=v1.37.0
+minikube start --kubernetes-version=v1.37.4
 ```
 
 ## Enable Addons
@@ -23,7 +23,7 @@ minikube addons enable metrics-server
 ## Install VPA
 
 ```bash
-git clone https://github.com/kubernetes/autoscaler.git /tmp/autoscaler
+git clone --depth 1 --branch vertical-pod-autoscaler-1.8.1 https://github.com/kubernetes/autoscaler.git /tmp/autoscaler
 kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/vpa-v1-crd-gen.yaml
 kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/recommender-deployment.yaml
 kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/updater-deployment.yaml
@@ -34,10 +34,10 @@ kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/admission-contro
 
 ```bash
 # Sealed Secrets
-kubectl apply -f https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/main/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml
+kubectl apply -f https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/v0.41.2/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml
 
 # Gateway API
-kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/standard-install.yaml
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
 ```
 
 ## Expose API

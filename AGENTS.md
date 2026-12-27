@@ -40,7 +40,7 @@ Pint auto-fixes:
 3. Commit and push fixes
 
 ## Stack & Requirements
-- **PHP:** `^8.3` (CI also exercises 8.5).
+- **PHP:** `^8.3` (CI exercises 8.3-8.6).
 - **Composer deps:** Guzzle 7, Symfony Process 7.3, Illuminate components, Ratchet Pawl, ext‑json; optional `ext-yaml` for YAML helpers, optional `aws/aws-sdk-php` for native EKS authentication.
 - **Static analysis:** Psalm (see `psalm.xml`).
 - **License:** Apache‑2.0.
@@ -59,19 +59,19 @@ Pint auto-fixes:
 
 ## Running Full Integration Tests Locally
 These hit a live Kubernetes cluster and mirror CI.
-- **Start cluster:** Minikube is the reference. Example: `minikube start --kubernetes-version=v1.37.0`.
+- **Start cluster:** Minikube is the reference. Example: `minikube start --kubernetes-version=v1.37.4`.
 - **Enable addons:** `minikube addons enable volumesnapshots && minikube addons enable csi-hostpath-driver && minikube addons enable metrics-server`.
-- **Install VPA:** Clone `kubernetes/autoscaler` and run `./vertical-pod-autoscaler/hack/vpa-up.sh`. Alternatively:
+- **Install VPA:** Clone `kubernetes/autoscaler` at tag `vertical-pod-autoscaler-1.8.1` and run `./vertical-pod-autoscaler/hack/vpa-up.sh`. Alternatively:
   ```bash
-  git clone https://github.com/kubernetes/autoscaler.git /tmp/autoscaler
+  git clone --depth 1 --branch vertical-pod-autoscaler-1.8.1 https://github.com/kubernetes/autoscaler.git /tmp/autoscaler
   kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/vpa-v1-crd-gen.yaml
   kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/recommender-deployment.yaml
   kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/updater-deployment.yaml
   kubectl apply -f /tmp/autoscaler/vertical-pod-autoscaler/deploy/admission-controller-deployment.yaml
   ```
 - **Install CRDs:**
-  - Sealed Secrets CRD: `kubectl apply -f https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/main/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml`
-  - Gateway API: `kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/standard-install.yaml`
+  - Sealed Secrets CRD: `kubectl apply -f https://raw.githubusercontent.com/bitnami-labs/sealed-secrets/v0.41.2/helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml`
+  - Gateway API: `kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml`
 - **Expose API:** `kubectl proxy --port=8080 --reject-paths="^/non-existent-path" &` (tests use `http://127.0.0.1:8080`).
 - **Verify connectivity:** `curl -s http://127.0.0.1:8080/version`.
 - **Run tests:** `CI=true vendor/bin/phpunit`.
@@ -233,8 +233,9 @@ These hit a live Kubernetes cluster and mirror CI.
   7. Create PR against `cuppett/php-k8s` main branch: `gh pr create --repo cuppett/php-k8s --base main --title "..." --body "..."`
 
 ## Releasing & CI (Reference)
-- CI matrix runs PHP 8.3-8.5 across Kubernetes v1.36.4, v1.37.0 and Laravel 12/13 with both `prefer-lowest` and `prefer-stable`.
-- Minikube v1.38.1 is provisioned in CI with VolumeSnapshots, CSI hostpath, metrics‑server, VPA, Sealed Secrets CRD, and Gateway API CRDs before running tests.
+- CI matrix runs PHP 8.4-8.6 across Kubernetes v1.36.8, v1.37.4 and Laravel 12/13 with `prefer-stable`, plus two `prefer-lowest` edge cells (PHP 8.3 floor and PHP 8.6/13).
+- CI also runs a cluster-free `lint` job (Pint `--test` + Psalm) and a `ci-gate` job that aggregates `lint` + `test` for branch protection.
+- Minikube v1.39.0 is provisioned in CI with VolumeSnapshots, CSI hostpath, metrics‑server, VPA (pinned tag), Sealed Secrets CRD (pinned release), and Gateway API CRDs before running tests.
 - Timeout: 25 minutes per job.
 
 ## Useful References
