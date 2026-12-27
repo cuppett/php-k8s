@@ -44,9 +44,12 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4', '8.5', '8.6']
-        # Highest k8s minors minikube can actually boot today (minikube 1.39.0).
-        # Add 1.38.0 when minikube 1.40 ships (already in minikube master).
-        kubernetes: ['1.36.8', '1.37.4']
+        # Only versions NEWER than minikube's NewestKubernetesVersion (v1.37.0 in 1.39.0) trigger an
+        # api.github.com release lookup, and that lookup is hardcoded anonymous (github.NewClient(nil)),
+        # so GITHUB_TOKEN does not help: 14 parallel jobs on shared runner IPs hit 403 rate limits.
+        # kubernetes/minikube#24129 -> fixed by the dl.k8s.io check in minikube 1.41 (PR #24151).
+        # Keep 1.36.8 (below the cutoff, no lookup) and cap the top at 1.37.0; add 1.38.x when supported.
+        kubernetes: ['1.36.8', '1.37.0']
         laravel: ['12.*', '13.*']
         prefer: [prefer-stable]
         include:
@@ -58,13 +61,13 @@ jobs:
           - php: '8.3'
             laravel: '12.*'
             testbench: '^10.15'
-            kubernetes: '1.37.4'
+            kubernetes: '1.37.0'
             prefer: prefer-lowest
           # Newest edge with lowest deps.
           - php: '8.6'
             laravel: '13.*'
             testbench: '^11.5'
-            kubernetes: '1.37.4'
+            kubernetes: '1.37.0'
             prefer: prefer-lowest
 
     name: PHP ${{ matrix.php }} | Laravel ${{ matrix.laravel }} | K8s v${{ matrix.kubernetes }} | ${{ matrix.prefer }}
@@ -104,10 +107,10 @@ jobs:
           minikube-version: 1.39.0
           driver: docker
           container-runtime: containerd
+          # kubernetes-version must not exceed minikube's NewestKubernetesVersion (v1.37.0 in 1.39.0):
+          # anything newer forces an anonymous api.github.com release lookup (GITHUB_TOKEN is not used
+          # by that code path) which 403s on shared runner IPs. See kubernetes/minikube#24129.
           kubernetes-version: v${{ matrix.kubernetes }}
-          github token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Enable VolumeSnapshots, CSI hostpath driver, and metrics-server
         run: |

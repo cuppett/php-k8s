@@ -59,7 +59,7 @@ Pint auto-fixes:
 
 ## Running Full Integration Tests Locally
 These hit a live Kubernetes cluster and mirror CI.
-- **Start cluster:** Minikube is the reference. Example: `minikube start --kubernetes-version=v1.37.4`.
+- **Start cluster:** Minikube is the reference. Example: `minikube start --kubernetes-version=v1.37.0`.
 - **Enable addons:** `minikube addons enable volumesnapshots && minikube addons enable csi-hostpath-driver && minikube addons enable metrics-server`.
 - **Install VPA:** Clone `kubernetes/autoscaler` at tag `vertical-pod-autoscaler-1.8.1` and run `./vertical-pod-autoscaler/hack/vpa-up.sh`. Alternatively:
   ```bash
@@ -233,7 +233,8 @@ These hit a live Kubernetes cluster and mirror CI.
   7. Create PR against `cuppett/php-k8s` main branch: `gh pr create --repo cuppett/php-k8s --base main --title "..." --body "..."`
 
 ## Releasing & CI (Reference)
-- CI matrix runs PHP 8.4-8.6 across Kubernetes v1.36.8, v1.37.4 and Laravel 12/13 with `prefer-stable`, plus two `prefer-lowest` edge cells (PHP 8.3 floor and PHP 8.6/13).
+- CI matrix runs PHP 8.4-8.6 across Kubernetes v1.36.8, v1.37.0 and Laravel 12/13 with `prefer-stable`, plus two `prefer-lowest` edge cells (PHP 8.3 floor and PHP 8.6/13).
+  Kubernetes versions above minikube's newest supported patch (v1.37.0 on minikube 1.39.0) must not be pinned in CI: minikube then makes an anonymous `api.github.com` release lookup that rate-limits (403) on shared runner IPs. Bump the ceiling when minikube 1.41+ ships (kubernetes/minikube#24129).
 - CI also runs a cluster-free `lint` job (Pint `--test` + Psalm) and a `ci-gate` job that aggregates `lint` + `test` for branch protection.
 - Minikube v1.39.0 is provisioned in CI with VolumeSnapshots, CSI hostpath, metrics‑server, VPA (pinned tag), Sealed Secrets CRD (pinned release), and Gateway API CRDs before running tests.
 - Timeout: 25 minutes per job.
