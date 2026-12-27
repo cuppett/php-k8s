@@ -27,6 +27,19 @@ abstract class TestCase extends Orchestra
 
         $this->cluster = new KubernetesCluster('http://127.0.0.1:8080');
 
+        // When the CI `timeout` wrapper kills a stalled run, dump where PHP was blocked. Without this
+        // the only evidence is the events trail, which names the test but not the blocking call.
+        static $sigtermArmed = false;
+        if (! $sigtermArmed && function_exists('pcntl_async_signals')) {
+            pcntl_async_signals(true);
+            pcntl_signal(SIGTERM, static function (): void {
+                $frames = array_map(static fn (array $f): string => ($f['class'] ?? '').($f['type'] ?? '').($f['function'] ?? '').'() at '.($f['file'] ?? '?').':'.($f['line'] ?? '?'), debug_backtrace());
+                fwrite(STDERR, PHP_EOL.'SIGTERM received; PHP was here:'.PHP_EOL.implode(PHP_EOL, $frames).PHP_EOL);
+                exit(143);
+            });
+            $sigtermArmed = true;
+        }
+
         $this->cluster->withoutSslChecks();
 
         set_exception_handler(function ($exception) {
@@ -67,7 +80,13 @@ abstract class TestCase extends Orchestra
             }
         } while (true);
 
-        $this->fail("Timed out after {$timeoutSeconds}s waiting for {$what}.".PHP_EOL.$this->clusterDiagnostics());
+        $message = "Timed out after {$timeoutSeconds}s waiting for {$what}.".PHP_EOL.$this->clusterDiagnostics();
+
+        // PHPUnit only prints failure details at the end of the run; echo them now so they reach the
+        // CI log even when a later test stalls and the run is killed by the outer timeout.
+        fwrite(STDERR, PHP_EOL.$message.PHP_EOL);
+
+        $this->fail($message);
     }
 
     /**
@@ -166,6 +185,9 @@ abstract class TestCase extends Orchestra
         } else {
             $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/perl');
         }
+
+        // See createMariadbContainer: rely on the image preloaded by CI instead of an anonymous pull.
+        $container->setAttribute('imagePullPolicy', 'IfNotPresent');
 
         return $container;
     }
