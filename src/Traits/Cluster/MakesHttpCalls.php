@@ -4,6 +4,7 @@ namespace RenokiCo\PhpK8s\Traits\Cluster;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
 use RenokiCo\PhpK8s\Exceptions\KubernetesAPIException;
@@ -13,18 +14,22 @@ trait MakesHttpCalls
 {
     /**
      * Used with both HTTP and WS calls.
+     *
+     * Bounded by default: without it, a proxy or API server that accepts the TCP
+     * connection but never answers blocks the call forever (observed in CI through
+     * kubectl proxy). Override with withTimeout() for legitimately long requests.
      */
-    private ?float $timeout = null;
+    private ?float $timeout = 60.0;
 
     /**
      * Only used with HTTP calls.
      */
-    private ?float $readTimeout = null;
+    private ?float $readTimeout = 60.0;
 
     /**
      * Only used with HTTP calls.
      */
-    private ?float $connectTimeout = null;
+    private ?float $connectTimeout = 10.0;
 
     public function withTimeout(float $timeout): static
     {
@@ -135,6 +140,13 @@ trait MakesHttpCalls
                 $e->getMessage(),
                 $errorPayload['code'] ?? 0,
                 $errorPayload
+            );
+        } catch (ConnectException $e) {
+            // Connection failures and request timeouts (cURL error 28) surface here.
+            throw new KubernetesAPIException(
+                $e->getMessage(),
+                0,
+                ['timeout' => $this->timeout, 'connect_timeout' => $this->connectTimeout]
             );
         }
 
