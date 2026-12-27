@@ -1,8 +1,11 @@
 name: CI
 
 on:
+  # PRs run once via pull_request; push only for main and tags. A push trigger on all branches
+  # runs the whole matrix a second time per PR commit (doubling runner load and shared-IP rate
+  # limit pressure), for no additional coverage.
   push:
-    branches: ['**']
+    branches: [main]
     tags: ['*']
   pull_request:
     branches: ['**']
@@ -151,7 +154,29 @@ jobs:
 
       - name: Run tests
         run: |
-          vendor/bin/phpunit --coverage-clover=coverage.xml
+          # Wait for the kubectl proxy before the suite starts. Guzzle has no default timeout,
+          # so a not-yet-ready or stalled proxy makes the first cluster call hang forever
+          # (observed as PHPUnit printing its banner and then nothing for 30 minutes).
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/version >/dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/version >/dev/null || { echo "kubectl proxy not ready on :8080" >&2; exit 1; }
+          # Hard cap below the job timeout so a hang FAILS with logs and an events trail
+          # instead of being cancelled with nothing. --log-events-text records each test start,
+          # so the last line names the test that stalled.
+          timeout 25m vendor/bin/phpunit --coverage-clover=coverage.xml --log-events-text=phpunit-events.txt
+
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: phpunit-events-php${{ matrix.php }}-k8s${{ matrix.kubernetes }}
+          path: |
+            phpunit-events.txt
+            coverage.xml
+          if-no-files-found: ignore
+          retention-days: 14
 
       - uses: codecov/codecov-action@v7.2.0
         with:
