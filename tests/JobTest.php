@@ -65,7 +65,6 @@ class JobTest extends TestCase
     public function runCreationTests()
     {
         $pod = $this->createPerlPod([
-            'container' => ['tag' => '5.36'],
             'restartPolicy' => 'Never',
         ]);
 

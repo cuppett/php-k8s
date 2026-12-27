@@ -160,7 +160,7 @@ abstract class TestCase extends Orchestra
     {
         $container = K8s::container()
             ->setName($options['name'] ?? 'mariadb')
-            ->setImage($options['image'] ?? 'public.ecr.aws/docker/library/mariadb', $options['tag'] ?? '11.8')
+            ->setAttribute('image', $options['image'] ?? static::image('mariadb'))
             // CI preloads the image into the node; without this Kubernetes defaults to Always for
             // :latest tags, which makes every pod depend on anonymous registry rate limits.
             ->setAttribute('imagePullPolicy', 'IfNotPresent')
@@ -190,11 +190,7 @@ abstract class TestCase extends Orchestra
             ->setName($options['name'] ?? 'pi')
             ->setCommand($options['command'] ?? ['perl', '-Mbignum=bpi', '-wle', 'print bpi(200)']);
 
-        if (isset($options['tag'])) {
-            $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/perl', $options['tag']);
-        } else {
-            $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/perl');
-        }
+        $container->setAttribute('image', $options['image'] ?? static::image('perl'));
 
         // See createMariadbContainer: rely on the image preloaded by CI instead of an anonymous pull.
         $container->setAttribute('imagePullPolicy', 'IfNotPresent');
@@ -213,16 +209,37 @@ abstract class TestCase extends Orchestra
             ->setName($options['name'] ?? 'busybox')
             ->setCommand($options['command'] ?? ['/bin/sh']);
 
-        if (isset($options['tag'])) {
-            $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/busybox', $options['tag']);
-        } else {
-            $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/busybox');
-        }
+        $container->setAttribute('image', $options['image'] ?? static::image('busybox'));
 
         // See createMariadbContainer: rely on the image preloaded by CI instead of an anonymous pull.
         $container->setAttribute('imagePullPolicy', 'IfNotPresent');
 
         return $container;
+    }
+
+    /**
+     * Image the suite runs pods from for a given purpose (busybox, mariadb, perl, nginx).
+     *
+     * Each one is steerable with an environment variable holding the full reference
+     * (BUSYBOX_IMAGE, MARIADB_IMAGE, PERL_IMAGE, NGINX_IMAGE); TEST_IMAGE_REGISTRY only
+     * prefixes the defaults. CI points them at a registry it controls because public.ecr.aws
+     * rate-limits anonymous pulls from shared runner IPs (HTTP 429 "toomanyrequests:
+     * Data limit exceeded"), which leaves every pod the suite creates in ImagePullBackOff.
+     */
+    public static function image(string $name): string
+    {
+        $registry = getenv('TEST_IMAGE_REGISTRY') ?: 'public.ecr.aws/docker/library';
+
+        $defaults = [
+            'busybox' => ['BUSYBOX_IMAGE', 'busybox:latest'],
+            'mariadb' => ['MARIADB_IMAGE', 'mariadb:11.8'],
+            'perl' => ['PERL_IMAGE', 'perl:stable'],
+            'nginx' => ['NGINX_IMAGE', 'nginx:latest'],
+        ];
+
+        [$variable, $default] = $defaults[$name];
+
+        return getenv($variable) ?: "{$registry}/{$default}";
     }
 
     /**
@@ -238,11 +255,7 @@ abstract class TestCase extends Orchestra
                 ['name' => 'http', 'protocol' => 'TCP', 'containerPort' => 80],
             ]);
 
-        if (isset($options['tag'])) {
-            $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/nginx', $options['tag']);
-        } else {
-            $container->setImage($options['image'] ?? 'public.ecr.aws/docker/library/nginx');
-        }
+        $container->setAttribute('image', $options['image'] ?? static::image('nginx'));
 
         // See createMariadbContainer: rely on the image preloaded by CI instead of an anonymous pull.
         $container->setAttribute('imagePullPolicy', 'IfNotPresent');

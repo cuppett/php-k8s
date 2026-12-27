@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: pi
-          image: public.ecr.aws/docker/library/perl:latest
+          image: public.ecr.aws/docker/library/perl:stable
           imagePullPolicy: IfNotPresent
           command:
             - perl
