@@ -68,7 +68,7 @@ class ServerSideApplyTest extends TestCase
                         'containers' => [
                             [
                                 'name' => 'nginx',
-                                'image' => 'nginx:1.20',
+                                'image' => static::image('nginx'),
                                 'ports' => [
                                     ['containerPort' => 80],
                                 ],

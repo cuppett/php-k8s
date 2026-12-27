@@ -79,7 +79,7 @@ class StatusSubresourceTest extends TestCase
                     'containers' => [
                         [
                             'name' => 'nginx',
-                            'image' => 'nginx:latest',
+                            'image' => static::image('nginx'),
                             'imagePullPolicy' => 'IfNotPresent',
                         ],
                     ],

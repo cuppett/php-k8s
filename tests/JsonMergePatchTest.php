@@ -66,7 +66,7 @@ class JsonMergePatchTest extends TestCase
             ->set('spec.replicas', 5)
             ->set('metadata.labels.version', 'v2.0')
             ->remove('metadata.labels.deprecated')
-            ->set('spec.template.spec.containers.0.image', 'nginx:1.20');
+            ->set('spec.template.spec.containers.0.image', static::image('nginx'));
 
         $expected = [
             'spec' => [
@@ -75,7 +75,7 @@ class JsonMergePatchTest extends TestCase
                     'spec' => [
                         'containers' => [
                             0 => [
-                                'image' => 'nginx:1.20',
+                                'image' => static::image('nginx'),
                             ],
                         ],
                     ],

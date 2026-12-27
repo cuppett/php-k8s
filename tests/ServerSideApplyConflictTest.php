@@ -167,7 +167,7 @@ class ServerSideApplyConflictTest extends TestCase
                         'containers' => [
                             [
                                 'name' => 'app',
-                                'image' => 'nginx:1.20',
+                                'image' => static::image('nginx'),
                             ],
                         ],
                     ],
