@@ -116,19 +116,30 @@ jobs:
           # by that code path) which 403s on shared runner IPs. See kubernetes/minikube#24129.
           kubernetes-version: v${{ matrix.kubernetes }}
 
-      - name: Preload test image (busybox) with retries
+      - name: Preload test images with retries
         run: |
-          # Pod/Job/CronJob tests run busybox from public ECR. An anonymous pull that gets throttled
-          # leaves the pod in ImagePullBackOff indefinitely (the test waits now fail with pod
-          # diagnostics instead of hanging). Pull it once here, with retries, so a throttle fails
-          # fast at setup with a clear message instead of inside a test.
-          for attempt in 1 2 3 4 5; do
-            if minikube image pull public.ecr.aws/docker/library/busybox:latest; then break; fi
-            echo "busybox pull attempt ${attempt} failed; retrying in 10s" >&2
-            sleep 10
+          # The suite runs pods from public.ecr.aws (busybox, mariadb, perl, nginx) and Docker Hub
+          # (nginx). Anonymous pulls from the shared runner IPs get rate limited, which leaves pods
+          # in ImagePullBackOff and used to hang the unbounded wait loops forever. Preload every
+          # image here, with retries, and the tests pin imagePullPolicy: IfNotPresent so the cached
+          # image is used. A throttle now fails fast at setup with a clear message.
+          images="
+            public.ecr.aws/docker/library/busybox:latest
+            public.ecr.aws/docker/library/mariadb:11.8
+            public.ecr.aws/docker/library/perl:latest
+            public.ecr.aws/docker/library/nginx:latest
+            public.ecr.aws/docker/library/nginx:1.23
+            nginx:1.20
+          "
+          for image in $images; do
+            for attempt in 1 2 3 4 5; do
+              if minikube image pull "${image}"; then break; fi
+              echo "${image} pull attempt ${attempt} failed; retrying in 10s" >&2
+              sleep 10
+            done
+            minikube image pull "${image}" || { echo "could not preload ${image}" >&2; exit 1; }
           done
-          minikube image pull public.ecr.aws/docker/library/busybox:latest
-          minikube image ls | grep -q busybox
+          minikube image ls | grep -E "busybox|mariadb|perl|nginx"
 
       - name: Enable VolumeSnapshots, CSI hostpath driver, and metrics-server
         run: |
