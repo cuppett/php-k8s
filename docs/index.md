@@ -3,12 +3,12 @@ layout: home
 
 hero:
   name: PHP K8s
-  text: PHP Client for Kubernetes
-  tagline: Control your Kubernetes clusters with this modern PHP-based client. Supports exec API, CRDs, and any form of authentication.
+  text: Archived — no longer maintained
+  tagline: 'Archived 2027-01-01. Upstream: renoki-co/php-k8s. Actively maintained alternative: maclof/kubernetes-client.'
   actions:
     - theme: brand
       text: Get Started
-      link: /guide/getting-started/installation
+      link: https://github.com/maclof/kubernetes-client#installation
     - theme: alt
       text: Resources
       link: /resources/base-resource
@@ -97,12 +97,11 @@ echo $pod->getPodPhase(); // PodPhase::RUNNING
 
 ## Fork Information
 
-> **Note:** This is a maintained fork of [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s) with enhanced PHP 8.3+ support and additional features.
+> **Note:** This fork is archived (2027-01-01) and no longer maintained. It was a fork of [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s) with enhanced PHP 8.3+ support and additional features.
 
-This fork was created to continue active development and modernization of the library. Key differences from the upstream project:
+This fork was created to continue active development and modernization of the library. Key differences from the upstream project at its last update:
 
 - **PHP 8.3+ Modernization**: Full use of enums, readonly properties, and modern type hints
-- **Active Maintenance**: Regular updates for new Kubernetes versions
 - **Enhanced Resource Support**: Additional resource types and improved trait composition
 - **Comprehensive Documentation**: This documentation site with extensive examples and guides
 
@@ -110,32 +109,21 @@ See the [Fork Differences](/project/fork-differences) page for a detailed compar
 
 ## Installation
 
-Since this is a fork, add the repository to your `composer.json`:
-
-```json
-{
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/cuppett/php-k8s"
-        }
-    ]
-}
-```
-
-Then install the package:
+This fork was never published to Packagist and is no longer maintained. For an actively maintained PHP Kubernetes client, install:
 
 ```bash
-composer require renoki-co/php-k8s
+composer require maclof/kubernetes-client guzzlehttp/guzzle
 ```
+
+(The original library this fork derived from is [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s), last released in 2023.)
 
 For Laravel projects:
 
 ```bash
-composer require renoki-co/laravel-php-k8s
+composer require maclof/kubernetes-client guzzlehttp/guzzle
 ```
 
-> **Note:** The [laravel-php-k8s](https://github.com/renoki-co/laravel-php-k8s) package is from the upstream project. Compatibility with this fork is not guaranteed.
+> **Note:** The original Laravel wrapper was [renoki-co/laravel-php-k8s](https://github.com/renoki-co/laravel-php-k8s); `maclof/kubernetes-client` supports Laravel directly.
 
 ## Supported Kubernetes Versions
 
@@ -153,8 +141,9 @@ This library is tested against multiple Kubernetes versions:
 
 ## Community & Support
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/cuppett/php-k8s/issues)
-- **Upstream Project**: [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s)
+This fork is archived, so issues filed here will not be answered. For the actively maintained client, report bugs or request features at [maclof/kubernetes-client issues](https://github.com/maclof/kubernetes-client/issues).
+
+- **Upstream Project** (origin of this fork): [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s)
 - **Upstream Docs**: [Original GitBook Documentation](https://php-k8s.renoki.org/)
 
 ## Credits
