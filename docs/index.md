@@ -109,19 +109,21 @@ See the [Fork Differences](/project/fork-differences) page for a detailed compar
 
 ## Installation
 
-This fork was never published to Packagist and is no longer maintained. Install the upstream package instead:
+This fork was never published to Packagist and is no longer maintained. For an actively maintained PHP Kubernetes client, install:
 
 ```bash
-composer require renoki-co/php-k8s
+composer require maclof/kubernetes-client
 ```
+
+(The original library this fork derived from is [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s), last released in 2023.)
 
 For Laravel projects:
 
 ```bash
-composer require renoki-co/laravel-php-k8s
+composer require maclof/kubernetes-client
 ```
 
-> **Note:** The [laravel-php-k8s](https://github.com/renoki-co/laravel-php-k8s) package is from the upstream project.
+> **Note:** The original Laravel wrapper was [renoki-co/laravel-php-k8s](https://github.com/renoki-co/laravel-php-k8s); `maclof/kubernetes-client` supports Laravel directly.
 
 ## Supported Kubernetes Versions
 
