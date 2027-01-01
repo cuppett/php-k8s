@@ -97,12 +97,11 @@ echo $pod->getPodPhase(); // PodPhase::RUNNING
 
 ## Fork Information
 
-> **Note:** This is a maintained fork of [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s) with enhanced PHP 8.3+ support and additional features.
+> **Note:** This fork is archived (2027-01-01) and no longer maintained. It was a fork of [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s) with enhanced PHP 8.3+ support and additional features.
 
-This fork was created to continue active development and modernization of the library. Key differences from the upstream project:
+This fork was created to continue active development and modernization of the library. Key differences from the upstream project at its last update:
 
 - **PHP 8.3+ Modernization**: Full use of enums, readonly properties, and modern type hints
-- **Active Maintenance**: Regular updates for new Kubernetes versions
 - **Enhanced Resource Support**: Additional resource types and improved trait composition
 - **Comprehensive Documentation**: This documentation site with extensive examples and guides
 
@@ -110,20 +109,7 @@ See the [Fork Differences](/project/fork-differences) page for a detailed compar
 
 ## Installation
 
-Since this is a fork, add the repository to your `composer.json`:
-
-```json
-{
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/cuppett/php-k8s"
-        }
-    ]
-}
-```
-
-Then install the package:
+This fork was never published to Packagist and is no longer maintained. Install the upstream package instead:
 
 ```bash
 composer require renoki-co/php-k8s
@@ -135,7 +121,7 @@ For Laravel projects:
 composer require renoki-co/laravel-php-k8s
 ```
 
-> **Note:** The [laravel-php-k8s](https://github.com/renoki-co/laravel-php-k8s) package is from the upstream project. Compatibility with this fork is not guaranteed.
+> **Note:** The [laravel-php-k8s](https://github.com/renoki-co/laravel-php-k8s) package is from the upstream project.
 
 ## Supported Kubernetes Versions
 
