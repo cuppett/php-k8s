@@ -141,7 +141,7 @@ This library is tested against multiple Kubernetes versions:
 
 ## Community & Support
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/cuppett/php-k8s/issues)
+- **GitHub Issues**: [Report new issues on the upstream project](https://github.com/renoki-co/php-k8s/issues)
 - **Upstream Project**: [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s)
 - **Upstream Docs**: [Original GitBook Documentation](https://php-k8s.renoki.org/)
 
