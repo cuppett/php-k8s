@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: PHP K8s
-  text: PHP Client for Kubernetes
-  tagline: Control your Kubernetes clusters with this modern PHP-based client. Supports exec API, CRDs, and any form of authentication.
+  text: Archived — no longer maintained
+  tagline: Archived 2027-01-01. Upstream: renoki-co/php-k8s. Actively maintained alternative: maclof/kubernetes-client.
   actions:
     - theme: brand
       text: Get Started

@@ -1,7 +1,9 @@
+> **Archived (2027-01-01):** This fork is no longer maintained. Upstream remains at [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s); for an actively maintained PHP Kubernetes client, see [maclof/kubernetes-client](https://github.com/maclof/kubernetes-client). Code and docs remain for reference.
+
 PHP K8s
 =======
 
-> **Note:** This is a maintained fork of [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s) with PHP 8.3+ support and additional features. See [fork differences](https://php-k8s.cuppett.dev/project/fork-differences) for details.
+> **Note:** This was a fork of [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s) with PHP 8.3+ support and additional features. See [fork differences](https://php-k8s.cuppett.dev/project/fork-differences) for details.
 
 ![v1.36.4 K8s Version](https://img.shields.io/badge/K8s%20v1.36.4-Ready-%23326ce5?colorA=306CE8&colorB=green)
 ![v1.37.0 K8s Version](https://img.shields.io/badge/K8s%20v1.37.0-Ready-%23326ce5?colorA=306CE8&colorB=green)
