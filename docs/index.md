@@ -120,7 +120,7 @@ composer require maclof/kubernetes-client guzzlehttp/guzzle
 For Laravel projects:
 
 ```bash
-composer require maclof/kubernetes-client
+composer require maclof/kubernetes-client guzzlehttp/guzzle
 ```
 
 > **Note:** The original Laravel wrapper was [renoki-co/laravel-php-k8s](https://github.com/renoki-co/laravel-php-k8s); `maclof/kubernetes-client` supports Laravel directly.
@@ -141,8 +141,9 @@ This library is tested against multiple Kubernetes versions:
 
 ## Community & Support
 
-- **GitHub Issues**: [Report new issues on the upstream project](https://github.com/renoki-co/php-k8s/issues)
-- **Upstream Project**: [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s)
+This fork is archived, so issues filed here will not be answered. For the actively maintained client, report bugs or request features at [maclof/kubernetes-client issues](https://github.com/maclof/kubernetes-client/issues).
+
+- **Upstream Project** (origin of this fork): [renoki-co/php-k8s](https://github.com/renoki-co/php-k8s)
 - **Upstream Docs**: [Original GitBook Documentation](https://php-k8s.renoki.org/)
 
 ## Credits
