@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: Get Started
-      link: /guide/getting-started/installation
+      link: https://github.com/maclof/kubernetes-client#installation
     - theme: alt
       text: Resources
       link: /resources/base-resource
